@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout</title>
+
+<style>
+body {
+  font-family: system-ui;
+  background: #0f172a;
+  color: white;
+  margin: 0;
+  padding: 12px;
+}
+
+h1 { text-align:center; }
+
+.card {
+  background:#1e293b;
+  padding:15px;
+  margin:10px 0;
+  border-radius:16px;
+}
+
+.weight {
+  font-size:22px;
+  margin:8px 0;
+}
+
+button {
+  padding:8px;
+  margin:3px;
+  border:none;
+  border-radius:10px;
+  font-size:14px;
+}
+
+.plus { background:#22c55e; }
+.minus { background:#ef4444; }
+
+.edit {
+  background:#3b82f6;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏋️ Workout</h1>
+
+<div id="app"></div>
+
+<script>
+
+const workouts = {
+A: [
+"Lat Pulldown",
+"Row Machine",
+"Posterior Chain",
+"Leg Press",
+"Leg Extension",
+"Hammer Curl",
+"Farmer Walk"
+],
+B: [
+"Incline DB Press",
+"Pec Fly",
+"Lateral Raise",
+"Rear Delt",
+"Pushdown",
+"Overhead Extension",
+"Cable Curl",
+"Cable Crunch",
+"Calf Raise"
+]
+};
+
+function getWorkout(){
+  const d=new Date().getDay();
+  if(d===0||d===4) return "A";
+  if(d===2||d===6) return "B";
+  return "REST";
+}
+
+function getData(name){
+  return JSON.parse(localStorage.getItem(name)) || {newW:0, oldW:0};
+}
+
+function saveData(name,data){
+  localStorage.setItem(name, JSON.stringify(data));
+}
+
+function render(){
+  const type=getWorkout();
+  const app=document.getElementById("app");
+
+  if(type==="REST"){
+    app.innerHTML="<h2>יום מנוחה 😎</h2>";
+    return;
+  }
+
+  app.innerHTML="<h2>אימון "+type+"</h2>";
+
+  workouts[type].forEach(ex=>{
+    const data=getData(ex);
+
+    app.innerHTML+=`
+    <div class="card">
+      <h3>${ex}</h3>
+
+      <div class="weight">
+        🏋️ ${data.newW} | ${data.oldW}
+      </div>
+
+      <button class="minus" onclick="change('${ex}',-2.5)">-</button>
+      <button class="plus" onclick="change('${ex}',2.5)">+</button>
+      <button class="edit" onclick="edit('${ex}')">ערוך</button>
+    </div>
+    `;
+  });
+}
+
+function change(name,delta){
+  let d=getData(name);
+  d.newW=Math.max(0,d.newW+delta);
+  saveData(name,d);
+  render();
+}
+
+function edit(name){
+  let d=getData(name);
+
+  let newW=prompt("משקל מכון חדש:", d.newW);
+  let oldW=prompt("משקל מכון ישן:", d.oldW);
+
+  if(newW!==null) d.newW=parseFloat(newW)||0;
+  if(oldW!==null) d.oldW=parseFloat(oldW)||0;
+
+  saveData(name,d);
+  render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
